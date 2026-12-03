@@ -8,7 +8,7 @@ using System;
 namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
 {
     /// <summary>
-    /// The file in a repository that an environment reads its configuration from.
+    /// The file in a repository that an environment reads itsconfiguration from. Omitted when the environment doesn&apos;t read afile. Agents and Builds read the file when they start. Cursordoesn&apos;t check that the file exists. When the file is missing,empty, or unreadable, Builds fail and agents fall back to theenvironment&apos;s saved configuration, or an empty one. A file thatisn&apos;t a valid configuration fails both.In an environment with two or more repositories, the file&apos;srepository is the primary repository. Without a file, the firstentry in `repos` is. An environment whose only repository holdsits configuration file is locked to that file, including onecreated with `repoFile`: PATCH /v1/environments/{id} returns`409 repo_file_environment_locked` for any otherwise valid requestthat sends `environmentJson`, `repos`, or `repoFile`. To change itsconfiguration, edit the file, or create a new environment.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EnvironmentRepoFile : IParsable

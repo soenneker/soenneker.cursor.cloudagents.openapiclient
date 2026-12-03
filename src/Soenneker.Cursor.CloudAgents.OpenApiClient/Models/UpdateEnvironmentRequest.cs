@@ -8,7 +8,7 @@ using System;
 namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
 {
     /// <summary>
-    /// Send `name`, `environmentJson`, `repos`, or any combination. `repos` requires `environmentJson`. A request applies every field it sends together, so either all of them change or none do. Send `buildSettings` on its own; a request that also sends `name`, `environmentJson`, or `repos` returns `400 validation_error`.
+    /// Send `name`, `environmentJson`, `repos`, `repoFile`, or any combination. `repos` requires `environmentJson`, and `repoFile` requires both `repos` and `environmentJson`. A request applies every field it sends together, so either all of them change or none do. Send `buildSettings` on its own; a request that also sends `name`, `environmentJson`, `repos`, or `repoFile` returns `400 validation_error`.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UpdateEnvironmentRequest : IParsable
@@ -24,6 +24,8 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
             else if (parseNode.GetChildNode("environmentJson") is { } nullNodeEnvironmentJson && nullNodeEnvironmentJson.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) EnvironmentJson = null;
             if (parseNode.GetChildNode("name") is null) { _explicitNullValueName = default!; _explicitNullProperties?.Remove("name"); }
             else if (parseNode.GetChildNode("name") is { } nullNodeName && nullNodeName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Name = null;
+            if (parseNode.GetChildNode("repoFile") is null) { _explicitNullValueRepoFile = default!; _explicitNullProperties?.Remove("repoFile"); }
+            else if (parseNode.GetChildNode("repoFile") is { } nullNodeRepoFile && nullNodeRepoFile.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) RepoFile = null;
             if (parseNode.GetChildNode("repos") is null) { _explicitNullValueRepos = default!; _explicitNullProperties?.Remove("repos"); }
             else if (parseNode.GetChildNode("repos") is { } nullNodeRepos && nullNodeRepos.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Repos = null;
         }
@@ -38,7 +40,7 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
         public global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.UpdateEnvironmentBuildSettings BuildSettings { get => _explicitNullValueBuildSettings; set { _explicitNullValueBuildSettings = value; if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("buildSettings"); else _explicitNullProperties?.Remove("buildSettings"); } }
         private global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.UpdateEnvironmentBuildSettings _explicitNullValueBuildSettings = default!;
 #endif
-        /// <summary>Replacement `environment.json`, as a JSON-encoded string, using the same schema as a `.cursor/environment.json` file. It replaces the whole configuration. An invalid configuration returns `400 validation_error`. If the environment reads its configuration from a file in its only repository, the request returns `409 repo_file_environment_locked`.</summary>
+        /// <summary>Replacement `environment.json`, as a JSON-encoded string, using the same schema as a `.cursor/environment.json` file. It replaces the whole configuration. An invalid configuration returns `400 validation_error`. An environment locked to its configuration file (see `EnvironmentRepoFile`) returns `409 repo_file_environment_locked`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? EnvironmentJson { get => _explicitNullValueEnvironmentJson; set { _explicitNullValueEnvironmentJson = value; if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("environmentJson"); else _explicitNullProperties?.Remove("environmentJson"); } }
@@ -58,7 +60,17 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
         public string Name { get => _explicitNullValueName; set { _explicitNullValueName = value; if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("name"); else _explicitNullProperties?.Remove("name"); } }
         private string _explicitNullValueName = default!;
 #endif
-        /// <summary>The environment&apos;s full list of repositories, replacing thecurrent list. It follows the same rules as `repos` onPOST /v1/environments. Send `environmentJson` with it, because arepository change saves the whole configuration; `repos` without`environmentJson` returns `400 validation_error`. To keep thecurrent configuration, send the `environmentJson` fromGET /v1/environments/{id}.Only environments with two or more repositories can change them,and they must keep at least two. Sending the current listunchanged doesn&apos;t count as a change. Otherwise an environmentwithout repositories, a single-repository environment, or a listwith fewer than two returns `409 environment_repo_edit_blocked`.When the environment reads its configuration from a repositoryfile (`repoFile` on GET /v1/environments/{id}), the file stays theconfiguration source. The list must keep the `repoFile.url`repository, or the request returns `409 repo_file_repo_removed`.Repositories are compared by identity, so a trailing `.git` orslash, a missing scheme, a leading `www.`, or GitHub letter casestill match. When the list names that repository in several forms,the first entry is kept and the others dropped. For BitbucketServer, send the URL GET returns. An environment whoseonly repository holds its configuration file returns`409 repo_file_environment_locked` for any `repos`. Storedrepositories Cursor can&apos;t read return`400 stored_repos_unreadable`.</summary>
+        /// <summary>A configuration file in one of `repos` for the environment toread, with the same fields and rules as `repoFile` onPOST /v1/environments, or `null` to stop reading a file. An objectreplaces any file the environment read before. Leave `repoFile`out to keep the current file. Send `repos` and `environmentJson`with it, because a change to the configuration file saves thewhole configuration; `repoFile` without both returns`400 validation_error`. To keep the current repositories andconfiguration while setting or changing the file, send them fromGET /v1/environments/{id}, with `&quot;{}&quot;` when it returns no`environmentJson`. With `null`, the environment uses the`environmentJson` you send from then on, so send the file&apos;scontents to keep what it configured.`repos` follows its usual rules, so send the current list tochange only the file. A `url` that isn&apos;t one of `repos` returns`400 validation_error`. Changing the file can change the primaryrepository, and setting a file on a single-repository environmentlocks it to that file (see `EnvironmentRepoFile`). A lockedenvironment returns `409 repo_file_environment_locked` for any`repoFile`, including `null`.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.UpdateEnvironmentRepoFile? RepoFile { get => _explicitNullValueRepoFile; set { _explicitNullValueRepoFile = value; if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("repoFile"); else _explicitNullProperties?.Remove("repoFile"); } }
+        private global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.UpdateEnvironmentRepoFile? _explicitNullValueRepoFile = default!;
+#nullable restore
+#else
+        public global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.UpdateEnvironmentRepoFile RepoFile { get => _explicitNullValueRepoFile; set { _explicitNullValueRepoFile = value; if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("repoFile"); else _explicitNullProperties?.Remove("repoFile"); } }
+        private global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.UpdateEnvironmentRepoFile _explicitNullValueRepoFile = default!;
+#endif
+        /// <summary>The environment&apos;s full list of repositories, replacing thecurrent list. It follows the same rules as `repos` onPOST /v1/environments. Send `environmentJson` with it, because arepository change saves the whole configuration; `repos` without`environmentJson` returns `400 validation_error`. To keep thecurrent configuration, send the `environmentJson` fromGET /v1/environments/{id}, or `&quot;{}&quot;` when it returns none.Only environments with two or more repositories can change them,and they must keep at least two. Sending the current listunchanged doesn&apos;t count as a change. Otherwise an environmentwithout repositories, a single-repository environment, or a listwith fewer than two returns `409 environment_repo_edit_blocked`.When the environment reads its configuration from a repositoryfile (`repoFile` on GET /v1/environments/{id}) and the requestdoesn&apos;t send `repoFile`, the file stays the configuration source.The list must then keep the `repoFile.url` repository, or therequest returns `409 repo_file_repo_removed`. Repositories arecompared as for `repoFile.url` on POST /v1/environments. When thelist names that repository in several forms, the first entry iskept and the others dropped. For Bitbucket Server, send the URLGET returns. An environment locked to its configuration file (see`EnvironmentRepoFile`) returns `409 repo_file_environment_locked`for any `repos`. Stored repositories Cursor can&apos;t read return`400 stored_repos_unreadable`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepo>? Repos { get => _explicitNullValueRepos; set { _explicitNullValueRepos = value; if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("repos"); else _explicitNullProperties?.Remove("repos"); } }
@@ -84,11 +96,12 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(4)
+            return new Dictionary<string, Action<IParseNode>>(5)
             {
                 { "buildSettings", n => { BuildSettings = n.GetObjectValue<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.UpdateEnvironmentBuildSettings>(global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.UpdateEnvironmentBuildSettings.CreateFromDiscriminatorValue); } },
                 { "environmentJson", n => { EnvironmentJson = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
+                { "repoFile", n => { RepoFile = n.GetObjectValue<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.UpdateEnvironmentRepoFile>(global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.UpdateEnvironmentRepoFile.CreateFromDiscriminatorValue); } },
                 { "repos", n => { Repos = n.GetCollectionOfObjectValues<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepo>(global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepo.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -102,6 +115,7 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
             writer.WriteObjectValue<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.UpdateEnvironmentBuildSettings>("buildSettings", BuildSettings);
             writer.WriteStringValue("environmentJson", EnvironmentJson);
             writer.WriteStringValue("name", Name);
+            writer.WriteObjectValue<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.UpdateEnvironmentRepoFile>("repoFile", RepoFile);
             writer.WriteCollectionOfObjectValues<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepo>("repos", Repos);if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             
         }

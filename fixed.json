@@ -1651,13 +1651,49 @@
       },
       "post": {
         "summary": "Create an environment",
-        "description": "Create a saved environment. The \u0060201\u0060 response is the new environment.",
+        "description": "Create a saved environment. Send its configuration in \u0060environmentJson\u0060, or point \u0060repoFile\u0060 at a configuration file in one of \u0060repos\u0060. The \u0060201\u0060 response is the new environment.",
         "operationId": "CreateEnvironment",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateEnvironmentRequest"
+              },
+              "examples": {
+                "environmentJson": {
+                  "summary": "Send the configuration",
+                  "value": {
+                    "owner": "team",
+                    "name": "Web app",
+                    "repos": [
+                      {
+                        "url": "https://github.com/your-org/your-web-app"
+                      },
+                      {
+                        "url": "https://github.com/your-org/your-api"
+                      }
+                    ],
+                    "environmentJson": "{\u0022install\u0022: \u0022pnpm install\u0022, \u0022start\u0022: \u0022sudo service docker start\u0022}"
+                  }
+                },
+                "repoFile": {
+                  "summary": "Read the configuration from a file in one of the repositories",
+                  "value": {
+                    "owner": "team",
+                    "name": "Web app",
+                    "repos": [
+                      {
+                        "url": "https://github.com/your-org/your-web-app"
+                      },
+                      {
+                        "url": "https://github.com/your-org/your-api"
+                      }
+                    ],
+                    "repoFile": {
+                      "url": "https://github.com/your-org/your-web-app"
+                    }
+                  }
+                }
               }
             }
           },
@@ -1789,7 +1825,7 @@
       },
       "patch": {
         "summary": "Update an environment",
-        "description": "Rename an environment, replace its configuration, replace its repositories, or any combination. A request applies every field it sends together, so either all of them change or none do. Change build settings with \u0060buildSettings\u0060 in a request of its own. An environment that doesn\u0027t exist or isn\u0027t visible to the API key returns \u0060404 environment_not_found\u0060.",
+        "description": "Rename an environment, replace its configuration, replace its repositories, set or clear the configuration file it reads, or any combination. A request applies every field it sends together, so either all of them change or none do. Change build settings with \u0060buildSettings\u0060 in a request of its own. An environment that doesn\u0027t exist or isn\u0027t visible to the API key returns \u0060404 environment_not_found\u0060.",
         "operationId": "UpdateEnvironment",
         "parameters": [
           {
@@ -1809,6 +1845,41 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UpdateEnvironmentRequest"
+              },
+              "examples": {
+                "changeRepoFile": {
+                  "summary": "Read the configuration from a file in another repository",
+                  "value": {
+                    "repos": [
+                      {
+                        "url": "https://github.com/your-org/your-web-app"
+                      },
+                      {
+                        "url": "https://github.com/your-org/your-api"
+                      }
+                    ],
+                    "environmentJson": "{\u0022install\u0022: \u0022pnpm install\u0022, \u0022start\u0022: \u0022sudo service docker start\u0022}",
+                    "repoFile": {
+                      "url": "https://github.com/your-org/your-api",
+                      "path": "config/environment.json"
+                    }
+                  }
+                },
+                "clearRepoFile": {
+                  "summary": "Stop reading a configuration file",
+                  "value": {
+                    "repos": [
+                      {
+                        "url": "https://github.com/your-org/your-api"
+                      },
+                      {
+                        "url": "https://github.com/your-org/your-web-app"
+                      }
+                    ],
+                    "environmentJson": "{\u0022install\u0022: \u0022pnpm install\u0022, \u0022start\u0022: \u0022sudo service docker start\u0022}",
+                    "repoFile": null
+                  }
+                }
               }
             }
           },
@@ -1819,7 +1890,7 @@
             "description": "Environment updated. The response has no body."
           },
           "400": {
-            "description": "Validation error or malformed request body (\u0060validation_error\u0060), a repository Cursor can\u0027t reach (\u0060repository_access\u0060), or stored repositories Cursor can\u0027t read when the request sends \u0060repos\u0060 (\u0060stored_repos_unreadable\u0060).",
+            "description": "Validation error or malformed request body (\u0060validation_error\u0060), including \u0060repoFile\u0060 without both \u0060repos\u0060 and \u0060environmentJson\u0060, or with a \u0060url\u0060 that isn\u0027t one of \u0060repos\u0060; a repository Cursor can\u0027t reach (\u0060repository_access\u0060); or stored repositories Cursor can\u0027t read when the request sends \u0060repos\u0060 (\u0060stored_repos_unreadable\u0060).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1845,7 +1916,7 @@
             "$ref": "#/components/responses/NotFound"
           },
           "409": {
-            "description": "The name is taken (\u0060environment_name_conflict\u0060), the environment can\u0027t make this repository change (\u0060environment_repo_edit_blocked\u0060), \u0060repos\u0060 leaves out the repository that holds the configuration file (\u0060repo_file_repo_removed\u0060), or the environment is locked to its configuration file (\u0060repo_file_environment_locked\u0060).",
+            "description": "The name is taken (\u0060environment_name_conflict\u0060), the environment can\u0027t make this repository change (\u0060environment_repo_edit_blocked\u0060), \u0060repos\u0060 without \u0060repoFile\u0060 leaves out the repository that holds the configuration file (\u0060repo_file_repo_removed\u0060), or the environment is locked to its configuration file (\u0060repo_file_environment_locked\u0060).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4494,7 +4565,33 @@
           }
         },
         "additionalProperties": false,
-        "description": "The file in a repository that an environment reads its configuration from."
+        "description": "The file in a repository that an environment reads its\nconfiguration from. Omitted when the environment doesn\u0027t read a\nfile. Agents and Builds read the file when they start. Cursor\ndoesn\u0027t check that the file exists. When the file is missing,\nempty, or unreadable, Builds fail and agents fall back to the\nenvironment\u0027s saved configuration, or an empty one. A file that\nisn\u0027t a valid configuration fails both.\n\nIn an environment with two or more repositories, the file\u0027s\nrepository is the primary repository. Without a file, the first\nentry in \u0060repos\u0060 is. An environment whose only repository holds\nits configuration file is locked to that file, including one\ncreated with \u0060repoFile\u0060: PATCH /v1/environments/{id} returns\n\u0060409 repo_file_environment_locked\u0060 for any otherwise valid request\nthat sends \u0060environmentJson\u0060, \u0060repos\u0060, or \u0060repoFile\u0060. To change its\nconfiguration, edit the file, or create a new environment.\n"
+      },
+      "UpdateEnvironmentRepoFile": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string",
+            "description": "URL of the repository that holds the configuration file. It must name one of \u0060repos\u0060, matched as for POST /v1/environments.",
+            "example": "https://github.com/your-org/your-repo"
+          },
+          "path": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string",
+            "description": "Path of the configuration file in the repository.",
+            "default": ".cursor/environment.json",
+            "example": ".cursor/environment.json"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A configuration file in one of \u0060repos\u0060 for the environment to\nread, with the same fields and rules as \u0060repoFile\u0060 on\nPOST /v1/environments, or \u0060null\u0060 to stop reading a file. An object\nreplaces any file the environment read before. Leave \u0060repoFile\u0060\nout to keep the current file. Send \u0060repos\u0060 and \u0060environmentJson\u0060\nwith it, because a change to the configuration file saves the\nwhole configuration; \u0060repoFile\u0060 without both returns\n\u0060400 validation_error\u0060. To keep the current repositories and\nconfiguration while setting or changing the file, send them from\nGET /v1/environments/{id}, with \u0060\u0022{}\u0022\u0060 when it returns no\n\u0060environmentJson\u0060. With \u0060null\u0060, the environment uses the\n\u0060environmentJson\u0060 you send from then on, so send the file\u0027s\ncontents to keep what it configured.\n\n\u0060repos\u0060 follows its usual rules, so send the current list to\nchange only the file. A \u0060url\u0060 that isn\u0027t one of \u0060repos\u0060 returns\n\u0060400 validation_error\u0060. Changing the file can change the primary\nrepository, and setting a file on a single-repository environment\nlocks it to that file (see \u0060EnvironmentRepoFile\u0060). A locked\nenvironment returns \u0060409 repo_file_environment_locked\u0060 for any\n\u0060repoFile\u0060, including \u0060null\u0060.\n",
+        "nullable": true
       },
       "EnvironmentBuildSettings": {
         "required": [
@@ -4554,6 +4651,53 @@
         "additionalProperties": false,
         "description": "New values for any of the build settings GET /v1/environments/{id} returns. Fields you leave out stay unchanged, and \u0060null\u0060 resets a field to its default."
       },
+      "Environment": {
+        "required": [
+          "id",
+          "owner",
+          "repos",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique environment identifier.",
+            "format": "uuid",
+            "example": "8f14e45f-ceea-4e6b-9c3a-1d2e3f4a5b6c"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Display name. Omitted when the environment has no name.",
+            "example": "Web app"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/EnvironmentOwner"
+          },
+          "repos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentRepo"
+            },
+            "description": "Repositories in the environment."
+          },
+          "repoFile": {
+            "$ref": "#/components/schemas/EnvironmentRepoFile"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the environment was created.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the environment was last updated.",
+            "format": "date-time"
+          }
+        }
+      },
       "CreateEnvironmentResponse": {
         "required": [
           "id",
@@ -4586,6 +4730,9 @@
               "$ref": "#/components/schemas/EnvironmentRepo"
             },
             "description": "Repositories in the environment."
+          },
+          "repoFile": {
+            "$ref": "#/components/schemas/EnvironmentRepoFile"
           },
           "createdAt": {
             "type": "string",
@@ -4632,6 +4779,9 @@
             },
             "description": "Repositories in the environment."
           },
+          "repoFile": {
+            "$ref": "#/components/schemas/EnvironmentRepoFile"
+          },
           "createdAt": {
             "type": "string",
             "description": "When the environment was created.",
@@ -4642,12 +4792,9 @@
             "description": "When the environment was last updated.",
             "format": "date-time"
           },
-          "repoFile": {
-            "$ref": "#/components/schemas/EnvironmentRepoFile"
-          },
           "environmentJson": {
             "type": "string",
-            "description": "The environment\u0027s latest saved configuration, its \u0060environment.json\u0060, as a JSON-encoded string.",
+            "description": "The environment\u0027s latest saved configuration, its \u0060environment.json\u0060, as a JSON-encoded string. Omitted when the environment has no saved configuration, such as one created with \u0060repoFile\u0060.",
             "example": "{\u0022install\u0022: \u0022pnpm install\u0022, \u0022start\u0022: \u0022sudo service docker start\u0022}"
           },
           "versionId": {
@@ -4670,7 +4817,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ListEnvironmentsResponseItemsItem"
+              "$ref": "#/components/schemas/Environment"
             },
             "description": "Environments, most recently updated first. List items omit \u0060environmentJson\u0060, \u0060versionId\u0060, and \u0060buildSettings\u0060."
           },
@@ -4685,10 +4832,31 @@
         "required": [
           "owner",
           "name",
-          "repos",
-          "environmentJson"
+          "repos"
         ],
         "type": "object",
+        "oneOf": [
+          {
+            "required": [
+              "environmentJson"
+            ],
+            "not": {
+              "required": [
+                "repoFile"
+              ]
+            }
+          },
+          {
+            "required": [
+              "repoFile"
+            ],
+            "not": {
+              "required": [
+                "environmentJson"
+              ]
+            }
+          }
+        ],
         "properties": {
           "owner": {
             "$ref": "#/components/schemas/CreateEnvironmentRequestOwner"
@@ -4713,9 +4881,13 @@
             "type": "string",
             "description": "The environment\u0027s \u0060environment.json\u0060, as a JSON-encoded string, using the same schema as a \u0060.cursor/environment.json\u0060 file. An invalid configuration returns \u0060400 validation_error\u0060.",
             "example": "{\u0022install\u0022: \u0022pnpm install\u0022, \u0022start\u0022: \u0022sudo service docker start\u0022}"
+          },
+          "repoFile": {
+            "$ref": "#/components/schemas/CreateEnvironmentRequestRepoFile"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Send \u0060environmentJson\u0060 or \u0060repoFile\u0060, not both. A request with both, or with neither, returns \u0060400 validation_error\u0060."
       },
       "UpdateEnvironmentRequest": {
         "minProperties": 1,
@@ -4730,7 +4902,7 @@
           },
           "environmentJson": {
             "type": "string",
-            "description": "Replacement \u0060environment.json\u0060, as a JSON-encoded string, using the same schema as a \u0060.cursor/environment.json\u0060 file. It replaces the whole configuration. An invalid configuration returns \u0060400 validation_error\u0060. If the environment reads its configuration from a file in its only repository, the request returns \u0060409 repo_file_environment_locked\u0060.",
+            "description": "Replacement \u0060environment.json\u0060, as a JSON-encoded string, using the same schema as a \u0060.cursor/environment.json\u0060 file. It replaces the whole configuration. An invalid configuration returns \u0060400 validation_error\u0060. An environment locked to its configuration file (see \u0060EnvironmentRepoFile\u0060) returns \u0060409 repo_file_environment_locked\u0060.",
             "example": "{\u0022install\u0022: \u0022pnpm install --frozen-lockfile\u0022, \u0022start\u0022: \u0022sudo service docker start\u0022}"
           },
           "repos": {
@@ -4739,14 +4911,17 @@
             "items": {
               "$ref": "#/components/schemas/EnvironmentRepo"
             },
-            "description": "The environment\u0027s full list of repositories, replacing the\ncurrent list. It follows the same rules as \u0060repos\u0060 on\nPOST /v1/environments. Send \u0060environmentJson\u0060 with it, because a\nrepository change saves the whole configuration; \u0060repos\u0060 without\n\u0060environmentJson\u0060 returns \u0060400 validation_error\u0060. To keep the\ncurrent configuration, send the \u0060environmentJson\u0060 from\nGET /v1/environments/{id}.\n\nOnly environments with two or more repositories can change them,\nand they must keep at least two. Sending the current list\nunchanged doesn\u0027t count as a change. Otherwise an environment\nwithout repositories, a single-repository environment, or a list\nwith fewer than two returns \u0060409 environment_repo_edit_blocked\u0060.\n\nWhen the environment reads its configuration from a repository\nfile (\u0060repoFile\u0060 on GET /v1/environments/{id}), the file stays the\nconfiguration source. The list must keep the \u0060repoFile.url\u0060\nrepository, or the request returns \u0060409 repo_file_repo_removed\u0060.\nRepositories are compared by identity, so a trailing \u0060.git\u0060 or\nslash, a missing scheme, a leading \u0060www.\u0060, or GitHub letter case\nstill match. When the list names that repository in several forms,\nthe first entry is kept and the others dropped. For Bitbucket\nServer, send the URL GET returns. An environment whose\nonly repository holds its configuration file returns\n\u0060409 repo_file_environment_locked\u0060 for any \u0060repos\u0060. Stored\nrepositories Cursor can\u0027t read return\n\u0060400 stored_repos_unreadable\u0060.\n"
+            "description": "The environment\u0027s full list of repositories, replacing the\ncurrent list. It follows the same rules as \u0060repos\u0060 on\nPOST /v1/environments. Send \u0060environmentJson\u0060 with it, because a\nrepository change saves the whole configuration; \u0060repos\u0060 without\n\u0060environmentJson\u0060 returns \u0060400 validation_error\u0060. To keep the\ncurrent configuration, send the \u0060environmentJson\u0060 from\nGET /v1/environments/{id}, or \u0060\u0022{}\u0022\u0060 when it returns none.\n\nOnly environments with two or more repositories can change them,\nand they must keep at least two. Sending the current list\nunchanged doesn\u0027t count as a change. Otherwise an environment\nwithout repositories, a single-repository environment, or a list\nwith fewer than two returns \u0060409 environment_repo_edit_blocked\u0060.\n\nWhen the environment reads its configuration from a repository\nfile (\u0060repoFile\u0060 on GET /v1/environments/{id}) and the request\ndoesn\u0027t send \u0060repoFile\u0060, the file stays the configuration source.\nThe list must then keep the \u0060repoFile.url\u0060 repository, or the\nrequest returns \u0060409 repo_file_repo_removed\u0060. Repositories are\ncompared as for \u0060repoFile.url\u0060 on POST /v1/environments. When the\nlist names that repository in several forms, the first entry is\nkept and the others dropped. For Bitbucket Server, send the URL\nGET returns. An environment locked to its configuration file (see\n\u0060EnvironmentRepoFile\u0060) returns \u0060409 repo_file_environment_locked\u0060\nfor any \u0060repos\u0060. Stored repositories Cursor can\u0027t read return\n\u0060400 stored_repos_unreadable\u0060.\n"
+          },
+          "repoFile": {
+            "$ref": "#/components/schemas/UpdateEnvironmentRepoFile"
           },
           "buildSettings": {
             "$ref": "#/components/schemas/UpdateEnvironmentBuildSettings"
           }
         },
         "additionalProperties": false,
-        "description": "Send \u0060name\u0060, \u0060environmentJson\u0060, \u0060repos\u0060, or any combination. \u0060repos\u0060 requires \u0060environmentJson\u0060. A request applies every field it sends together, so either all of them change or none do. Send \u0060buildSettings\u0060 on its own; a request that also sends \u0060name\u0060, \u0060environmentJson\u0060, or \u0060repos\u0060 returns \u0060400 validation_error\u0060."
+        "description": "Send \u0060name\u0060, \u0060environmentJson\u0060, \u0060repos\u0060, \u0060repoFile\u0060, or any combination. \u0060repos\u0060 requires \u0060environmentJson\u0060, and \u0060repoFile\u0060 requires both \u0060repos\u0060 and \u0060environmentJson\u0060. A request applies every field it sends together, so either all of them change or none do. Send \u0060buildSettings\u0060 on its own; a request that also sends \u0060name\u0060, \u0060environmentJson\u0060, \u0060repos\u0060, or \u0060repoFile\u0060 returns \u0060400 validation_error\u0060."
       },
       "StartEnvironmentBuildRequest": {
         "type": "object",
@@ -5897,52 +6072,30 @@
         "additionalProperties": false,
         "description": "New \u0060icon\u0060, \u0060color\u0060, or both. Send one field to change it and keep the other. A Project without an appearance needs both."
       },
-      "ListEnvironmentsResponseItemsItem": {
+      "CreateEnvironmentRequestRepoFile": {
         "required": [
-          "id",
-          "owner",
-          "repos",
-          "createdAt",
-          "updatedAt"
+          "url"
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "description": "Unique environment identifier.",
-            "format": "uuid",
-            "example": "8f14e45f-ceea-4e6b-9c3a-1d2e3f4a5b6c"
-          },
-          "name": {
+          "url": {
             "minLength": 1,
+            "pattern": "\\S",
             "type": "string",
-            "description": "Display name. Omitted when the environment has no name.",
-            "example": "Web app"
+            "description": "URL of the repository that holds the configuration file. It must name one of \u0060repos\u0060, or the request returns \u0060400 validation_error\u0060. Repositories are compared by identity, so a trailing \u0060.git\u0060 or slash, a missing scheme, a leading \u0060www.\u0060, or different letter case still match. For Bitbucket Server, send the repository\u0027s browse URL in both \u0060repos\u0060 and \u0060url\u0060, not its clone URL.",
+            "example": "https://github.com/your-org/your-repo"
           },
-          "owner": {
-            "$ref": "#/components/schemas/EnvironmentOwner"
-          },
-          "repos": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EnvironmentRepo"
-            },
-            "description": "Repositories in the environment."
-          },
-          "createdAt": {
+          "path": {
+            "minLength": 1,
+            "pattern": "\\S",
             "type": "string",
-            "description": "When the environment was created.",
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "description": "When the environment was last updated.",
-            "format": "date-time"
-          },
-          "repoFile": {
-            "$ref": "#/components/schemas/EnvironmentRepoFile"
+            "description": "Path of the configuration file in the repository.",
+            "default": ".cursor/environment.json",
+            "example": ".cursor/environment.json"
           }
-        }
+        },
+        "additionalProperties": false,
+        "description": "A configuration file in one of \u0060repos\u0060 for the environment to read, in place of \u0060environmentJson\u0060. The new environment has no saved configuration, so GET /v1/environments/{id} returns its \u0060repoFile\u0060 and no \u0060environmentJson\u0060. \u0060EnvironmentRepoFile\u0060 describes how the environment uses the file, including the lock on a single-repository environment."
       },
       "ListSecretsResponseItemsItem": {
         "required": [
@@ -7686,49 +7839,30 @@
       },
       "additionalProperties": false
     },
-    "Environment": {
+    "CreateEnvironmentRepoFile": {
       "required": [
-        "id",
-        "owner",
-        "repos",
-        "createdAt",
-        "updatedAt"
+        "url"
       ],
       "type": "object",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique environment identifier.",
-          "format": "uuid",
-          "example": "8f14e45f-ceea-4e6b-9c3a-1d2e3f4a5b6c"
-        },
-        "name": {
+        "url": {
           "minLength": 1,
+          "pattern": "\\S",
           "type": "string",
-          "description": "Display name. Omitted when the environment has no name.",
-          "example": "Web app"
+          "description": "URL of the repository that holds the configuration file. It must name one of \u0060repos\u0060, or the request returns \u0060400 validation_error\u0060. Repositories are compared by identity, so a trailing \u0060.git\u0060 or slash, a missing scheme, a leading \u0060www.\u0060, or different letter case still match. For Bitbucket Server, send the repository\u0027s browse URL in both \u0060repos\u0060 and \u0060url\u0060, not its clone URL.",
+          "example": "https://github.com/your-org/your-repo"
         },
-        "owner": {
-          "$ref": "#/components/schemas/EnvironmentOwner"
-        },
-        "repos": {
-          "type": "array",
-          "items": {
-            "$ref": "#/components/schemas/EnvironmentRepo"
-          },
-          "description": "Repositories in the environment."
-        },
-        "createdAt": {
+        "path": {
+          "minLength": 1,
+          "pattern": "\\S",
           "type": "string",
-          "description": "When the environment was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "When the environment was last updated.",
-          "format": "date-time"
+          "description": "Path of the configuration file in the repository.",
+          "default": ".cursor/environment.json",
+          "example": ".cursor/environment.json"
         }
-      }
+      },
+      "additionalProperties": false,
+      "description": "A configuration file in one of the environment\u0027s repositories for the environment to read."
     },
     "EnvironmentBuildId": {
       "pattern": "^[bB][lL][dD]-[0-9]{8}-[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
@@ -7827,12 +7961,9 @@
       ],
       "type": "object",
       "properties": {
-        "repoFile": {
-          "$ref": "#/components/schemas/EnvironmentRepoFile"
-        },
         "environmentJson": {
           "type": "string",
-          "description": "The environment\u0027s latest saved configuration, its \u0060environment.json\u0060, as a JSON-encoded string.",
+          "description": "The environment\u0027s latest saved configuration, its \u0060environment.json\u0060, as a JSON-encoded string. Omitted when the environment has no saved configuration, such as one created with \u0060repoFile\u0060.",
           "example": "{\u0022install\u0022: \u0022pnpm install\u0022, \u0022start\u0022: \u0022sudo service docker start\u0022}"
         },
         "versionId": {
@@ -7843,14 +7974,6 @@
         },
         "buildSettings": {
           "$ref": "#/components/schemas/EnvironmentBuildSettings"
-        }
-      }
-    },
-    "ListEnvironmentsResponseItemsItemAllOf2": {
-      "type": "object",
-      "properties": {
-        "repoFile": {
-          "$ref": "#/components/schemas/EnvironmentRepoFile"
         }
       }
     },

@@ -9,7 +9,7 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class ListEnvironmentsResponseItemsItem : IAdditionalDataHolder, IParsable
+    public partial class EnvironmentObject : IAdditionalDataHolder, IParsable
     #pragma warning restore CS1591
     , global::Soenneker.OpenApi.Generated.IOpenApiExplicitNulls {
         // Track explicitly assigned nulls separately from absent properties.
@@ -54,7 +54,7 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
         /// <summary>`personal` for an environment that belongs to one user, or `team` for an environment shared with the team.</summary>
         public global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentOwner? Owner { get => _explicitNullValueOwner; set { _explicitNullValueOwner = value; AdditionalData?.Remove("owner"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("owner"); else _explicitNullProperties?.Remove("owner"); } }
         private global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentOwner? _explicitNullValueOwner = default!;
-        /// <summary>The file in a repository that an environment reads its configuration from.</summary>
+        /// <summary>The file in a repository that an environment reads itsconfiguration from. Omitted when the environment doesn&apos;t read afile. Agents and Builds read the file when they start. Cursordoesn&apos;t check that the file exists. When the file is missing,empty, or unreadable, Builds fail and agents fall back to theenvironment&apos;s saved configuration, or an empty one. A file thatisn&apos;t a valid configuration fails both.In an environment with two or more repositories, the file&apos;srepository is the primary repository. Without a file, the firstentry in `repos` is. An environment whose only repository holdsits configuration file is locked to that file, including onecreated with `repoFile`: PATCH /v1/environments/{id} returns`409 repo_file_environment_locked` for any otherwise valid requestthat sends `environmentJson`, `repos`, or `repoFile`. To change itsconfiguration, edit the file, or create a new environment.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepoFile? RepoFile { get => _explicitNullValueRepoFile; set { _explicitNullValueRepoFile = value; AdditionalData?.Remove("repoFile"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("repoFile"); else _explicitNullProperties?.Remove("repoFile"); } }
@@ -78,21 +78,21 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
         public DateTimeOffset? UpdatedAt { get => _explicitNullValueUpdatedAt; set { _explicitNullValueUpdatedAt = value; AdditionalData?.Remove("updatedAt"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("updatedAt"); else _explicitNullProperties?.Remove("updatedAt"); } }
         private DateTimeOffset? _explicitNullValueUpdatedAt = default!;
         /// <summary>
-        /// Instantiates a new <see cref="global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponseItemsItem"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentObject"/> and sets the default values.
         /// </summary>
-        public ListEnvironmentsResponseItemsItem()
+        public EnvironmentObject()
         {
             AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponseItemsItem"/></returns>
+        /// <returns>A <see cref="global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentObject"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponseItemsItem CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentObject CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return global::Soenneker.OpenApi.Generated.OpenApiNullTracking.Capture(new global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponseItemsItem(), parseNode);
+            return global::Soenneker.OpenApi.Generated.OpenApiNullTracking.Capture(new global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentObject(), parseNode);
         }
         /// <summary>
         /// The deserialization information for the current model

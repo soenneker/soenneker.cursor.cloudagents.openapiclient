@@ -80,10 +80,10 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.V1.Environments
             return await RequestAdapter.SendAsync<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponse>(requestInfo, global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Create a saved environment. The `201` response is the new environment.
+        /// Create a saved environment. Send its configuration in `environmentJson`, or point `repoFile` at a configuration file in one of `repos`. The `201` response is the new environment.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.CreateEnvironmentResponse"/></returns>
-        /// <param name="body">The request body</param>
+        /// <param name="body">Send `environmentJson` or `repoFile`, not both. A request with both, or with neither, returns `400 validation_error`.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.Error">When receiving a 400 status code</exception>
@@ -138,10 +138,10 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.V1.Environments
             return requestInfo;
         }
         /// <summary>
-        /// Create a saved environment. The `201` response is the new environment.
+        /// Create a saved environment. Send its configuration in `environmentJson`, or point `repoFile` at a configuration file in one of `repos`. The `201` response is the new environment.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">The request body</param>
+        /// <param name="body">Send `environmentJson` or `repoFile`, not both. A request with both, or with neither, returns `400 validation_error`.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable

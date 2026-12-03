@@ -7,10 +7,11 @@ using System.IO;
 using System;
 namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
 {
+    /// <summary>
+    /// Send `environmentJson` or `repoFile`, not both. A request with both, or with neither, returns `400 validation_error`.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class CreateEnvironmentRequest : IParsable
-    #pragma warning restore CS1591
     , global::Soenneker.OpenApi.Generated.IOpenApiExplicitNulls {
         // Track explicitly assigned nulls separately from absent properties.
         private global::System.Collections.Generic.HashSet<string> _explicitNullProperties = null!;
@@ -23,6 +24,8 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
             else if (parseNode.GetChildNode("name") is { } nullNodeName && nullNodeName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Name = null;
             if (parseNode.GetChildNode("owner") is null) { _explicitNullValueOwner = default!; _explicitNullProperties?.Remove("owner"); }
             else if (parseNode.GetChildNode("owner") is { } nullNodeOwner && nullNodeOwner.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Owner = null;
+            if (parseNode.GetChildNode("repoFile") is null) { _explicitNullValueRepoFile = default!; _explicitNullProperties?.Remove("repoFile"); }
+            else if (parseNode.GetChildNode("repoFile") is { } nullNodeRepoFile && nullNodeRepoFile.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) RepoFile = null;
             if (parseNode.GetChildNode("repos") is null) { _explicitNullValueRepos = default!; _explicitNullProperties?.Remove("repos"); }
             else if (parseNode.GetChildNode("repos") is { } nullNodeRepos && nullNodeRepos.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Repos = null;
         }
@@ -50,6 +53,16 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
         /// <summary>`personal` creates an environment for the API key&apos;s user, and `team` creates one for the team.</summary>
         public global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.CreateEnvironmentRequestOwner? Owner { get => _explicitNullValueOwner; set { _explicitNullValueOwner = value; if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("owner"); else _explicitNullProperties?.Remove("owner"); } }
         private global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.CreateEnvironmentRequestOwner? _explicitNullValueOwner = default!;
+        /// <summary>A configuration file in one of `repos` for the environment to read, in place of `environmentJson`. The new environment has no saved configuration, so GET /v1/environments/{id} returns its `repoFile` and no `environmentJson`. `EnvironmentRepoFile` describes how the environment uses the file, including the lock on a single-repository environment.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.CreateEnvironmentRequestRepoFile? RepoFile { get => _explicitNullValueRepoFile; set { _explicitNullValueRepoFile = value; if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("repoFile"); else _explicitNullProperties?.Remove("repoFile"); } }
+        private global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.CreateEnvironmentRequestRepoFile? _explicitNullValueRepoFile = default!;
+#nullable restore
+#else
+        public global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.CreateEnvironmentRequestRepoFile RepoFile { get => _explicitNullValueRepoFile; set { _explicitNullValueRepoFile = value; if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("repoFile"); else _explicitNullProperties?.Remove("repoFile"); } }
+        private global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.CreateEnvironmentRequestRepoFile _explicitNullValueRepoFile = default!;
+#endif
         /// <summary>Repositories for the environment, or an empty array for an environment without repositories. Cursor must be able to reach each one through your source control integration; otherwise the request returns `400 repository_access`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -76,11 +89,12 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(4)
+            return new Dictionary<string, Action<IParseNode>>(5)
             {
                 { "environmentJson", n => { EnvironmentJson = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "owner", n => { Owner = n.GetEnumValue<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.CreateEnvironmentRequestOwner>(); } },
+                { "repoFile", n => { RepoFile = n.GetObjectValue<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.CreateEnvironmentRequestRepoFile>(global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.CreateEnvironmentRequestRepoFile.CreateFromDiscriminatorValue); } },
                 { "repos", n => { Repos = n.GetCollectionOfObjectValues<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepo>(global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepo.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -94,6 +108,7 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
             writer.WriteStringValue("environmentJson", EnvironmentJson);
             writer.WriteStringValue("name", Name);
             writer.WriteEnumValue<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.CreateEnvironmentRequestOwner>("owner", Owner);
+            writer.WriteObjectValue<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.CreateEnvironmentRequestRepoFile>("repoFile", RepoFile);
             writer.WriteCollectionOfObjectValues<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepo>("repos", Repos);if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             
         }

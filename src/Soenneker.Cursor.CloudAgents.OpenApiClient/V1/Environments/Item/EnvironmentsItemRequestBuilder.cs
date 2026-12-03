@@ -122,9 +122,9 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.V1.Environments.Item
             return await RequestAdapter.SendAsync<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.GetEnvironmentResponse>(requestInfo, global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.GetEnvironmentResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Rename an environment, replace its configuration, replace its repositories, or any combination. A request applies every field it sends together, so either all of them change or none do. Change build settings with `buildSettings` in a request of its own. An environment that doesn&apos;t exist or isn&apos;t visible to the API key returns `404 environment_not_found`.
+        /// Rename an environment, replace its configuration, replace its repositories, set or clear the configuration file it reads, or any combination. A request applies every field it sends together, so either all of them change or none do. Change build settings with `buildSettings` in a request of its own. An environment that doesn&apos;t exist or isn&apos;t visible to the API key returns `404 environment_not_found`.
         /// </summary>
-        /// <param name="body">Send `name`, `environmentJson`, `repos`, or any combination. `repos` requires `environmentJson`. A request applies every field it sends together, so either all of them change or none do. Send `buildSettings` on its own; a request that also sends `name`, `environmentJson`, or `repos` returns `400 validation_error`.</param>
+        /// <param name="body">Send `name`, `environmentJson`, `repos`, `repoFile`, or any combination. `repos` requires `environmentJson`, and `repoFile` requires both `repos` and `environmentJson`. A request applies every field it sends together, so either all of them change or none do. Send `buildSettings` on its own; a request that also sends `name`, `environmentJson`, `repos`, or `repoFile` returns `400 validation_error`.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.Error">When receiving a 400 status code</exception>
@@ -200,10 +200,10 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.V1.Environments.Item
             return requestInfo;
         }
         /// <summary>
-        /// Rename an environment, replace its configuration, replace its repositories, or any combination. A request applies every field it sends together, so either all of them change or none do. Change build settings with `buildSettings` in a request of its own. An environment that doesn&apos;t exist or isn&apos;t visible to the API key returns `404 environment_not_found`.
+        /// Rename an environment, replace its configuration, replace its repositories, set or clear the configuration file it reads, or any combination. A request applies every field it sends together, so either all of them change or none do. Change build settings with `buildSettings` in a request of its own. An environment that doesn&apos;t exist or isn&apos;t visible to the API key returns `404 environment_not_found`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Send `name`, `environmentJson`, `repos`, or any combination. `repos` requires `environmentJson`. A request applies every field it sends together, so either all of them change or none do. Send `buildSettings` on its own; a request that also sends `name`, `environmentJson`, or `repos` returns `400 validation_error`.</param>
+        /// <param name="body">Send `name`, `environmentJson`, `repos`, `repoFile`, or any combination. `repos` requires `environmentJson`, and `repoFile` requires both `repos` and `environmentJson`. A request applies every field it sends together, so either all of them change or none do. Send `buildSettings` on its own; a request that also sends `name`, `environmentJson`, `repos`, or `repoFile` returns `400 validation_error`.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable

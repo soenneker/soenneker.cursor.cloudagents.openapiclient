@@ -25,6 +25,8 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
             else if (parseNode.GetChildNode("name") is { } nullNodeName && nullNodeName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Name = null;
             if (parseNode.GetChildNode("owner") is null) { _explicitNullValueOwner = default!; _explicitNullProperties?.Remove("owner"); }
             else if (parseNode.GetChildNode("owner") is { } nullNodeOwner && nullNodeOwner.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Owner = null;
+            if (parseNode.GetChildNode("repoFile") is null) { _explicitNullValueRepoFile = default!; _explicitNullProperties?.Remove("repoFile"); }
+            else if (parseNode.GetChildNode("repoFile") is { } nullNodeRepoFile && nullNodeRepoFile.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) RepoFile = null;
             if (parseNode.GetChildNode("repos") is null) { _explicitNullValueRepos = default!; _explicitNullProperties?.Remove("repos"); }
             else if (parseNode.GetChildNode("repos") is { } nullNodeRepos && nullNodeRepos.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Repos = null;
             if (parseNode.GetChildNode("updatedAt") is null) { _explicitNullValueUpdatedAt = default!; _explicitNullProperties?.Remove("updatedAt"); }
@@ -52,6 +54,16 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
         /// <summary>`personal` for an environment that belongs to one user, or `team` for an environment shared with the team.</summary>
         public global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentOwner? Owner { get => _explicitNullValueOwner; set { _explicitNullValueOwner = value; AdditionalData?.Remove("owner"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("owner"); else _explicitNullProperties?.Remove("owner"); } }
         private global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentOwner? _explicitNullValueOwner = default!;
+        /// <summary>The file in a repository that an environment reads itsconfiguration from. Omitted when the environment doesn&apos;t read afile. Agents and Builds read the file when they start. Cursordoesn&apos;t check that the file exists. When the file is missing,empty, or unreadable, Builds fail and agents fall back to theenvironment&apos;s saved configuration, or an empty one. A file thatisn&apos;t a valid configuration fails both.In an environment with two or more repositories, the file&apos;srepository is the primary repository. Without a file, the firstentry in `repos` is. An environment whose only repository holdsits configuration file is locked to that file, including onecreated with `repoFile`: PATCH /v1/environments/{id} returns`409 repo_file_environment_locked` for any otherwise valid requestthat sends `environmentJson`, `repos`, or `repoFile`. To change itsconfiguration, edit the file, or create a new environment.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepoFile? RepoFile { get => _explicitNullValueRepoFile; set { _explicitNullValueRepoFile = value; AdditionalData?.Remove("repoFile"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("repoFile"); else _explicitNullProperties?.Remove("repoFile"); } }
+        private global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepoFile? _explicitNullValueRepoFile = default!;
+#nullable restore
+#else
+        public global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepoFile RepoFile { get => _explicitNullValueRepoFile; set { _explicitNullValueRepoFile = value; AdditionalData?.Remove("repoFile"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("repoFile"); else _explicitNullProperties?.Remove("repoFile"); } }
+        private global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepoFile _explicitNullValueRepoFile = default!;
+#endif
         /// <summary>Repositories in the environment.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -88,12 +100,13 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(6)
+            return new Dictionary<string, Action<IParseNode>>(7)
             {
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "id", n => { Id = n.GetGuidValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "owner", n => { var parsed = n.GetEnumValue<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentOwner>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueOwner = default; _explicitNullProperties?.Remove("owner"); AdditionalData["owner"] = unknown; } else { Owner = parsed; AdditionalData.Remove("owner"); } } },
+                { "repoFile", n => { RepoFile = n.GetObjectValue<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepoFile>(global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepoFile.CreateFromDiscriminatorValue); } },
                 { "repos", n => { Repos = n.GetCollectionOfObjectValues<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepo>(global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepo.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
@@ -109,6 +122,7 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
             writer.WriteGuidValue("id", Id);
             writer.WriteStringValue("name", Name);
             writer.WriteEnumValue<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentOwner>("owner", Owner);
+            writer.WriteObjectValue<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepoFile>("repoFile", RepoFile);
             writer.WriteCollectionOfObjectValues<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentRepo>("repos", Repos);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);

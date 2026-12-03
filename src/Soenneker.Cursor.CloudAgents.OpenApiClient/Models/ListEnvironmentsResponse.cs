@@ -28,12 +28,12 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
         /// <summary>Environments, most recently updated first. List items omit `environmentJson`, `versionId`, and `buildSettings`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponseItemsItem>? Items { get => _explicitNullValueItems; set { _explicitNullValueItems = value; AdditionalData?.Remove("items"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("items"); else _explicitNullProperties?.Remove("items"); } }
-        private List<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponseItemsItem>? _explicitNullValueItems = default!;
+        public List<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentObject>? Items { get => _explicitNullValueItems; set { _explicitNullValueItems = value; AdditionalData?.Remove("items"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("items"); else _explicitNullProperties?.Remove("items"); } }
+        private List<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentObject>? _explicitNullValueItems = default!;
 #nullable restore
 #else
-        public List<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponseItemsItem> Items { get => _explicitNullValueItems; set { _explicitNullValueItems = value; AdditionalData?.Remove("items"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("items"); else _explicitNullProperties?.Remove("items"); } }
-        private List<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponseItemsItem> _explicitNullValueItems = default!;
+        public List<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentObject> Items { get => _explicitNullValueItems; set { _explicitNullValueItems = value; AdditionalData?.Remove("items"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("items"); else _explicitNullProperties?.Remove("items"); } }
+        private List<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentObject> _explicitNullValueItems = default!;
 #endif
         /// <summary>Cursor for fetching the next page of results. A page can hold fewer items than `limit`, even none, so keep paging until it&apos;s absent. Omitted (not `null`) when there are no more pages.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -70,7 +70,7 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "items", n => { Items = n.GetCollectionOfObjectValues<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponseItemsItem>(global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponseItemsItem.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "items", n => { Items = n.GetCollectionOfObjectValues<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentObject>(global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentObject.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "nextCursor", n => { NextCursor = n.GetStringValue(); } },
             };
         }
@@ -81,7 +81,7 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteCollectionOfObjectValues<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.ListEnvironmentsResponseItemsItem>("items", Items);
+            writer.WriteCollectionOfObjectValues<global::Soenneker.Cursor.CloudAgents.OpenApiClient.Models.EnvironmentObject>("items", Items);
             writer.WriteStringValue("nextCursor", NextCursor);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
