@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Soenneker.Cursor.CloudAgents.OpenApiClient.Models;
+using Soenneker.Cursor.CloudAgents.OpenApiClient.V1.Environments.Item.Builds.Item.Logs;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -17,6 +18,11 @@ namespace Soenneker.Cursor.CloudAgents.OpenApiClient.V1.Environments.Item.Builds
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithBuildItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The logs property</summary>
+        public global::Soenneker.Cursor.CloudAgents.OpenApiClient.V1.Environments.Item.Builds.Item.Logs.LogsRequestBuilder Logs
+        {
+            get => new global::Soenneker.Cursor.CloudAgents.OpenApiClient.V1.Environments.Item.Builds.Item.Logs.LogsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.Cursor.CloudAgents.OpenApiClient.V1.Environments.Item.Builds.Item.WithBuildItemRequestBuilder"/> and sets the default values.
         /// </summary>
