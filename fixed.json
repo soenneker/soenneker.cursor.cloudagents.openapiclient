@@ -3700,7 +3700,7 @@
           "name": {
             "minLength": 1,
             "type": "string",
-            "description": "Named Cursor-hosted environment, Team Pool, or self-hosted machine name. For \u0060type: pool\u0060, this is the pool name (defaults to \u0060default\u0060 when omitted). Unknown pool names return \u0060400\u0060. Omit \u0060repos\u0060 with \u0060type: pool\u0060 to target a repo-less pool. Name an any-repo pool to send more than one entry in \u0060repos\u0060.",
+            "description": "Named Cursor-hosted environment, Team Pool, or self-hosted machine name. For \u0060type: pool\u0060, this is the pool name (defaults to \u0060default\u0060 when omitted). Unknown pool names return \u0060400\u0060, and so does a restricted pool when the caller is not on its list or access cannot be confirmed. Omit \u0060repos\u0060 with \u0060type: pool\u0060 to target a repo-less pool. Name an any-repo pool to send more than one entry in \u0060repos\u0060.",
             "example": "Release workspace"
           }
         }
