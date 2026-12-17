@@ -2,7 +2,7 @@
   "descriptionHash": "2406730EB5B389D46B27274C733E2BB28E992A6C08EE676C41566F875C67D70B7FE309790F716D5CE9E0636F460C5177AE47EE20CDA85161AADB331193C81626",
   "descriptionLocation": "../../fixed.json",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.39.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "CursorCloudAgentsOpenApiClient",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "Soenneker.Cursor.CloudAgents.OpenApiClient",
